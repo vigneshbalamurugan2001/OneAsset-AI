@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adaptive Media Demo</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 48px; }
+      .preview { margin-top: 20px; max-width: 90%; }
+    </style>
+  </head>
+  <body>
+    <h1>Adaptive Media — Demo</h1>
+    <p>Upload an image and choose a target aspect ratio. The server will perform saliency + face-aware cropping.</p>
+
+    <form id="upload" method="post" action="/process" enctype="multipart/form-data">
+      <label>Image: <input type="file" name="image" accept="image/*" required></label>
+      <label style="margin-left:12px">Aspect:
+        <select name="aspect">
+          <option value="1:1">1:1 (square)</option>
+          <option value="16:9" selected>16:9 (landscape)</option>
+          <option value="9:16">9:16 (portrait)</option>
+          <option value="4:3">4:3</option>
+        </select>
+      </label>
+      <button type="submit">Process</button>
+    </form>
+
+    <div class="preview" id="result"></div>
+
+    <script>
+    const form = document.getElementById('upload');
+    const result = document.getElementById('result');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      result.innerHTML = 'Processing...';
+      const fd = new FormData(form);
+      const resp = await fetch('/process', { method: 'POST', body: fd });
+      if (!resp.ok) { result.innerHTML = 'Error processing image'; return; }
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      result.innerHTML = `<img src="${url}" alt="result" style="max-width:100%">`;
+    });
+    </script>
+  </body>
+</html>
